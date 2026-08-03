@@ -1,0 +1,32 @@
+* Door-Opener-Mini field output current sanity check.
+* Behavioural AQY212 closed contact model: switch on-resistance only.
+
+.param RON_AQY=2.5
+
+* Door release: DR switched directly to shared GND through U3 output.
+vdr dr 0 12
+ru3 dr 0 {RON_AQY}
+
+* Handset S1: S1_J -> RS1 30R -> U4 switch -> GND.
+vs1 s1_j 0 1
+rs1 s1_j s1_sw 30
+ru4 s1_sw 0 {RON_AQY}
+
+* Handset S2: S2_J -> RS2 150R -> U6 switch -> GND.
+vs2 s2_j 0 1
+rs2 s2_j s2_sw 150
+ru6 s2_sw 0 {RON_AQY}
+
+.control
+op
+let i_door_ideal_12v = -i(vdr)
+let i_s1_at_1v = -i(vs1)
+let i_s2_at_1v = -i(vs2)
+let r_s1_effective = 1 / i_s1_at_1v
+let r_s2_effective = 1 / i_s2_at_1v
+echo DC operating point with closed PhotoMOS switches:
+print i_door_ideal_12v i_s1_at_1v i_s2_at_1v v(s1_sw) v(s2_sw) r_s1_effective r_s2_effective
+quit
+.endc
+
+.end

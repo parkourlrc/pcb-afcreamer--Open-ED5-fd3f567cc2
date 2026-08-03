@@ -1,0 +1,12 @@
+Quantity,DigiKey Part Number,Customer Reference
+3,255-2963-ND,U3 U4 U6 - AQY212EH PhotoMOS DIP-4
+5,1212-1001-ND,U3 U4 U6 - DIP-4 socket 7.62mm (one per PhotoMOS)
+5,2N3904FS-ND,Q1 - 2N3904 TO-92 NPN
+10,S330CACT-ND,R7 R8 R8B - 330R axial 1/4W
+10,13-MFR-25FTE52-22KCT-ND,R11 - 22k axial 1/4W (CRITICAL VALUE)
+10,13-MFR-25FRF52-10KCT-ND,R12 - 10k axial 1/4W
+10,RNF14FTD100KCT-ND,R9 R10 - 100k axial 1/4W
+10,13-MFR-25FTE52-30RCT-ND,RS1 - 30R axial 1/4W (handset speaker load)
+10,150XBK-ND,RS2 - 150R axial 1/4W (handset mic load)
+1,S1011EC-40-ND,J1 J2 J3 - 1x40 straight male header 2.54mm (snap to length)
+1,S1111EC-40-ND,J4 - 1x40 right-angle male header 2.54mm (snap to length)

@@ -1,0 +1,55 @@
+# KiCad transient / backup
+*-backups/
+*.kicad_pcb-bak
+*.kicad_prl
+fp-info-cache
+
+# DRC scratch
+drc.json
+*.rpt
+
+# editor / lock
+.history/
+*.lck
+
+# local analysis / autorouter scratch
+autoroute/
+analysis/
+*.dsn
+*.ses
+
+# Fabrication export scratch. The ready-to-order package IS committed, at
+# hardware/door-opener-mini-jlcpcb.zip -- this ignores only the loose
+# intermediate files it is built from.
+fab/
+aisler/
+
+# SPICE simulator scratch
+*.raw
+
+# FreeCAD autosaves and Claude scratch
+*.FCBak
+.drc.json
+*.bak
+
+# Secrets
+.env
+
+# ESP-IDF build output; regenerate with `idf.py build` in firmware/
+firmware/build/
+firmware/build-sim/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+firmware/dependencies.lock
+
+# Generated OTA packages (rebuild with firmware/tools/make-ota.sh)
+firmware/build/ota/
+
+# Full-flash backups taken before reflashing (4MB each)
+firmware/backup/
+
+# Third-party CAME Entrotec manuals. Kept locally for reference but not
+# committed -- they are someone else's copyrighted documents, and the facts
+# taken from them (terminal map, system timings) are quoted in the READMEs.
+Entrotec_*.pdf

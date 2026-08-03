@@ -1,0 +1,8 @@
+# Written by tools/check-artifacts.sh --update. Do not edit by hand.
+#
+# Each line records the hash of the sources that a committed artefact was last
+# generated from. If a source moves and its artefact is not regenerated, the
+# pre-commit hook fails and names what is stale.
+pcb=54ac0de4100084aa
+firmware=5b38fddf2330c784
+firmware_version=0.3.32

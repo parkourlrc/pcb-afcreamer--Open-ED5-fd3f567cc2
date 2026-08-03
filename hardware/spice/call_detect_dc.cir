@@ -1,0 +1,26 @@
+* Door-Opener-Mini CALL detector sanity check
+* BZ -> R11 4k7 -> Q1 base, Q1 collector pulls IO10 low, R12 10k pullup to 3V3.
+
+.options savecurrents
+.model Q2N3904 NPN(IS=6.734F NF=1.0 BF=255.9 VAF=74.03 IKF=0.2847
++ ISE=6.734F NE=1.5 BR=6.092 NR=1.0 VAR=12.5 IKR=0.1 ISC=0 NC=2
++ RB=10 RE=0.1 RC=1 CJE=4.5P VJE=0.75 MJE=0.33 CJC=3.5P VJC=0.75 MJC=0.33 TF=300P TR=50N)
+
+vcc p3v3 0 3.3
+vbz bz 0 0
+
+r11 bz call_b 4.7k
+q1 io10 call_b 0 Q2N3904
+r12 p3v3 io10 10k
+
+.control
+dc vbz 0 3.3 0.01
+meas dc vbz_io10_low when v(io10)=0.8 cross=1
+meas dc io10_at_088 find v(io10) at=0.88
+meas dc ibase_at_088 find @q1[ib] at=0.88
+meas dc icoll_at_088 find @q1[ic] at=0.88
+print vbz_io10_low io10_at_088 ibase_at_088 icoll_at_088
+quit
+.endc
+
+.end

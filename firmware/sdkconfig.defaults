@@ -1,0 +1,65 @@
+CONFIG_IDF_TARGET="esp32h2"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+#
+# Partition Table
+#
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+#
+# Zigbee (end-device stack, not router)
+#
+CONFIG_ZB_ENABLED=y
+CONFIG_ZB_ZED=y
+
+#
+# OTA rollback. A bad image must not be able to cost a handset teardown and a
+# USB cable: the bootloader marks a freshly-OTA'd app PENDING_VERIFY,
+# and unless the app calls esp_ota_mark_app_valid_cancel_rollback() it reverts
+# to the previous slot on the next reset. ota.c only marks the image valid once
+# it has actually joined the Zigbee network, so "boots but is unreachable" --
+# the one failure OTA cannot recover from by itself -- self-heals.
+#
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+#
+# Single firmware profile: light sleep OFF so the USB-Serial/JTAG console stays
+# alive for flashing and logs. To build the low-power sleepy variant later, set
+# CONFIG_PM_ENABLE=y and uncomment the four lines below — the PM-lock code is
+# already compiled in under #ifdef CONFIG_PM_ENABLE.
+#
+CONFIG_PM_ENABLE=n
+CONFIG_FREERTOS_HZ=1000
+# Keep logs on USB-Serial/JTAG (the /dev/ttyACM port) as a secondary console
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y
+#CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
+#CONFIG_PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP=y
+#CONFIG_IEEE802154_SLEEP_ENABLE=y
+#CONFIG_ESP_SLEEP_POWER_DOWN_FLASH=y
+
+#
+# mbedTLS size optimization (matches esp-zigbee-sdk example_common)
+#
+CONFIG_MBEDTLS_AES_C=y
+CONFIG_MBEDTLS_CCM_C=y
+CONFIG_MBEDTLS_GCM_C=n
+CONFIG_MBEDTLS_CMAC_C=n
+CONFIG_MBEDTLS_SHA1_C=n
+CONFIG_MBEDTLS_SHA3_C=n
+CONFIG_MBEDTLS_SHA512_C=n
+CONFIG_MBEDTLS_ECP_DP_SECP384R1_ENABLED=n
+CONFIG_MBEDTLS_ECP_DP_SECP521R1_ENABLED=n
+CONFIG_MBEDTLS_ECP_DP_SECP256K1_ENABLED=n
+CONFIG_MBEDTLS_ECP_DP_BP256R1_ENABLED=n
+CONFIG_MBEDTLS_ECP_DP_BP384R1_ENABLED=n
+CONFIG_MBEDTLS_ECP_DP_BP512R1_ENABLED=n
+CONFIG_MBEDTLS_KEY_EXCHANGE_RSA=n
+CONFIG_MBEDTLS_KEY_EXCHANGE_RSA_PSK=n
+CONFIG_MBEDTLS_KEY_EXCHANGE_ECDHE_RSA=n
+CONFIG_MBEDTLS_ECP_DP_SECP192R1_ENABLED=n
+CONFIG_MBEDTLS_ECP_DP_SECP224R1_ENABLED=n
+CONFIG_MBEDTLS_ECP_DP_SECP192K1_ENABLED=n
+CONFIG_MBEDTLS_ECP_DP_SECP224K1_ENABLED=n
+CONFIG_MBEDTLS_KEY_EXCHANGE_DHE_RSA=n
+CONFIG_MBEDTLS_KEY_EXCHANGE_ECDH_RSA=n

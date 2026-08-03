@@ -1,0 +1,15 @@
+# Simulation profile for the Wokwi prototype (see prototype/wokwi.toml).
+# Build with (own SDKCONFIG so it never pollutes the real build's config):
+#   idf.py -B build-sim -DSDKCONFIG=build-sim/sdkconfig \
+#          -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.sim" build
+CONFIG_DOOR_ENTRY_SIM=y
+
+# No 802.15.4 radio in Wokwi: compile the Zigbee stack out entirely.
+CONFIG_ZB_ENABLED=n
+
+# Light sleep is pointless (and flaky) in simulation.
+CONFIG_PM_ENABLE=n
+CONFIG_FREERTOS_USE_TICKLESS_IDLE=n
+
+# The prototype diagram attaches the serial monitor to USB-Serial/JTAG.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

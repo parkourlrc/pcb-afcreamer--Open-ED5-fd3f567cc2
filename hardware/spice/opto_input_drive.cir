@@ -1,0 +1,37 @@
+* Door-Opener-Mini AQY212 input LED current sanity check.
+* GPIO -> 330R -> PhotoMOS input LED -> GND, plus 100k pulldown.
+
+.options savecurrents
+.model DOPTO D(IS=2n N=2 RS=8 CJO=2p)
+
+vdoor io11 0 3.3
+vhand io12 0 3.3
+
+* Door channel: IO11 -> R7 -> U3 LED -> GND, R9 pulldown.
+r7 io11 door_a 330
+d_u3 door_a 0 DOPTO
+r9 io11 0 100k
+
+* Handset channel: IO12 drives two PhotoMOS input LEDs in parallel, own 330R each.
+r8 io12 hand_a 330
+d_u4 hand_a 0 DOPTO
+r8b io12 hand_b 330
+d_u6 hand_b 0 DOPTO
+r10 io12 0 100k
+
+.control
+op
+let i_door_gpio = -i(vdoor)
+let i_hand_gpio_total = -i(vhand)
+let i_u3_led = @d_u3[id]
+let i_u4_led = @d_u4[id]
+let i_u6_led = @d_u6[id]
+echo DC operating point at GPIO=3.3V:
+print i_door_gpio i_hand_gpio_total i_u3_led i_u4_led i_u6_led v(door_a) v(hand_a) v(hand_b)
+dc vdoor 0 3.3 0.05
+meas dc door_led_starts when @d_u3[id]=1m cross=1
+print door_led_starts
+quit
+.endc
+
+.end

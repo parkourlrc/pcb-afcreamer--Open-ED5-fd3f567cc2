@@ -1,0 +1,15 @@
+Ref,Qty,Value/Part,Package,Notes
+J1;J2,2,1x9 male pin header,2.54mm,Pins go through the board; the ESP32-H2 SuperMini solders onto the protruding ends
+J3,1,1x3 male pin header,2.54mm,Pins go through the board; the Adafruit MPM3610 buck breakout (#4683) solders onto the protruding ends: VIN / 3V3 / GND. EN is not connected.
+J4,1,1x6 right-angle male pin header,2.54mm,Field strip pin 1->6: DR / VT / 0V / BZ / S2 / S1 (one wire per intercom terminal; single shared 0V)
+U3;U4;U6,3,AQY212 PhotoMOS (DIP-4),DIP-4 7.62mm,SSR output - DOOR / HAND-S1 / HAND-S2. Use a DIP-4 socket.
+Q1,1,2N3904 NPN,TO-92,CALL detect: 0.88V buzz -> base, collector pulls IO10 low
+R7;R8;R8B,3,330,axial 1/4W,PhotoMOS LED series (DOOR / HAND-S1 / HAND-S2)
+R9;R10,2,100k,axial 1/4W,GPIO pulldown (IO11 / IO12) - keeps SSR off at reset
+RS1,1,30,axial 1/4W,HANDSET S1 speaker load (series with U4 output)
+RS2,1,150,axial 1/4W,HANDSET S2 mic load (series with U6 output)
+R11,1,22k,axial 1/4W,CALL detect base resistor (BZ -> Q1 base)
+R12,1,10k,axial 1/4W,CALL pullup to 3V3 (Q1 collector / IO10)
+-,1,ESP32-H2 SuperMini module,-,Solders onto the J1/J2 pins. One module spans both rows
+-,1,Adafruit MPM3610 3.3V buck #4683,-,Solders onto the J3 pins
+-,3,DIP-4 socket,-,One per PhotoMOS so the parts aren't heat-stressed

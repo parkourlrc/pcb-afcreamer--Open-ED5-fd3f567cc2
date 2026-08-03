@@ -1,0 +1,82 @@
+# Home Assistant automations for Door-Opener-Mini
+# ------------------------------------------------
+# DEPLOYED to the live HA (appended to /config/automations.yaml) against the
+# real Zigbee2MQTT entities:
+#   binary_sensor.door_opener_mini_ringing      Entryphone ringing (CALL detect, Q1)
+#   button.door_opener_mini_open_door           Runs the whole unlock sequence on-device
+#   switch.door_opener_mini_handset_hook        Off-hook emulation (U4/U6) - normally left alone
+#   notify.mobile_app_YOUR_PHONE                phone running the HA companion app
+#                                               (substitute your own device)
+#
+# Flow:
+#   1. Entryphone buzzes -> binary_sensor.door_opener_mini_ringing turns on
+#   2. HA pushes an actionable notification to the phone
+#   3. Tapping "Open door" presses one button; the FIRMWARE runs the sequence
+#
+# The three-step dance (handset on -> delay -> release -> delay -> handset off)
+# used to live here. It is now a single on-device sequence, because anything
+# that interrupted HA midway -- a restart, an MQTT drop -- left the handset
+# closed and the entryphone stuck off-hook, reporting busy to the whole flat.
+# There is no longer a "release door" entity at all: the release contact has no
+# Zigbee endpoint, so the sequence is the only route to it.
+
+- id: door_entry_buzz_notify
+  alias: 'Entryphone: buzz -> notify phone'
+  mode: single
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.door_opener_mini_ringing
+      from: 'off'
+      to: 'on'
+      for: '00:00:01'        # debounce: AC buzz chatter shouldn't double-fire
+  condition: []
+  action:
+    - service: notify.mobile_app_YOUR_PHONE
+      data:
+        title: "Someone's at the door"
+        message: 'The entryphone is buzzing. Open the door?'
+        data:
+          tag: entryphone_call     # reuse tag so repeats replace, not stack
+          actions:
+            - action: ENTRYPHONE_OPEN
+              title: Open door
+            - action: ENTRYPHONE_IGNORE
+              title: Ignore
+
+- id: door_entry_open_sequence
+  alias: 'Entryphone: open-door action sequence'
+  mode: single
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: ENTRYPHONE_OPEN
+  condition: []
+  action:
+    # One press. The firmware does off-hook -> 2 s -> release pulse -> 3 s ->
+    # on-hook atomically, and arms its own 30 s off-hook guard, so a dropped
+    # connection cannot leave the entryphone off the hook.
+    - service: button.press
+      target:
+        entity_id: button.door_opener_mini_open_door
+    # Clear the phone notification
+    - service: notify.mobile_app_YOUR_PHONE
+      data:
+        message: clear_notification
+        data:
+          tag: entryphone_call
+
+# Safety net: never leave the handset off-hook. Force hang-up after 30 s.
+- id: door_entry_handset_failsafe
+  alias: 'Entryphone: handset off-hook failsafe'
+  mode: single
+  trigger:
+    - platform: state
+      entity_id: switch.door_opener_mini_handset_hook
+      to: 'on'
+      for: '00:00:30'
+  condition: []
+  action:
+    - service: switch.turn_off
+      target:
+        entity_id: switch.door_opener_mini_handset_hook

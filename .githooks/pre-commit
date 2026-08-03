@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#
+# Enable with:  git config core.hooksPath .githooks
+#
+# Blocks a commit that leaves a committed build artefact out of date with its
+# sources. See tools/check-artifacts.sh for what and why.
+#
+set -euo pipefail
+exec "$(git rev-parse --show-toplevel)/tools/check-artifacts.sh"

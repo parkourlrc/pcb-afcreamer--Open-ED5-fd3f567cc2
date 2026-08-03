@@ -1,0 +1,36 @@
+# Partition table for the 4 MB ESP32-H2-MINI-1-H4S.
+#
+# Two OTA app slots, so firmware can be replaced over the Zigbee OTA Upgrade
+# cluster instead of opening the handset every time. There is no factory
+# slot: with rollback enabled the meaningful safety net is the *other* OTA slot,
+# which the bootloader can reach unaided, whereas falling back to a factory image
+# would need otadata erased over USB -- the trip OTA is meant to save.
+#
+# All offsets are explicit. The data partitions deliberately sit BEFORE the app
+# slots so their addresses no longer move when an app partition is resized.
+# zb_storage in particular is quoted in the re-pair recovery procedure
+# (esptool erase_region), and it silently moved every time the app grew.
+#
+#   Layout          Offset     Size
+#   bootloader      0x0
+#   partition table 0x8000     0x1000
+#   nvs             0x9000     24K     diagnostics flight recorder
+#   otadata         0xf000     8K      which OTA slot to boot
+#   phy_init        0x11000    4K
+#   zb_storage      0x12000    16K     Zigbee network credentials  <-- was 0x10b000
+#   zb_fct          0x16000    1K
+#   ota_0           0x20000    1280K   app slot A
+#   ota_1           0x160000   1280K   app slot B
+#   (free)          0x2a0000   1408K
+#
+# App slots are 1280K against a current image of ~515K, so there is roughly 2.5x
+# headroom. App partitions must stay 64K-aligned.
+#
+# Name,   Type, SubType, Offset,   Size,     Flags
+nvs,        data, nvs,     0x9000,   0x6000,
+otadata,    data, ota,     0xf000,   0x2000,
+phy_init,   data, phy,     0x11000,  0x1000,
+zb_storage, data, nvs,     0x12000,  16K,
+zb_fct,     data, fat,     0x16000,  1K,
+ota_0,      app,  ota_0,   0x20000,  1280K,
+ota_1,      app,  ota_1,   0x160000, 1280K,

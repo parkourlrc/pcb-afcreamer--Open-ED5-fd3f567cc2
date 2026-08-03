@@ -1,0 +1,13 @@
+menu "Door entry"
+
+    config DOOR_ENTRY_SIM
+        bool "Simulation build (Wokwi: stub Zigbee, real GPIO logic)"
+        default n
+        help
+            Wokwi simulates the ESP32-H2 chip but not its 802.15.4 radio.
+            This option compiles out the Zigbee stack and replaces network
+            reports with log lines, keeping the real input/output logic
+            (call ISR + debounce task, door pulse timer) intact so it can
+            run in the prototype/ Wokwi project.
+
+endmenu
